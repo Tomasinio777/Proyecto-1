@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS - Control de Pedidos y Remisiones</title>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Eel Javascript Interface -->
+    <script type="text/javascript" src="/eel.js"></script>
+
+    <div class="app-container">
+        <!-- BARRA LATERAL / MENÚ PRINCIPAL -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-logo">
+                    <i data-lucide="shield-check" class="logo-icon"></i>
+                </div>
+                <div class="brand-text">
+                    <h1>NEXUS</h1>
+                    <span>SISTEMA DE REMISIONES</span>
+                </div>
+            </div>
+            
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" id="nav-dashboard">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Panel de Control</span>
+                </a>
+                <a href="#" class="nav-item" id="btn-open-folder">
+                    <i data-lucide="folder-open"></i>
+                    <span>Ver Remisiones</span>
+                </a>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <p>Versión 1.0.0</p>
+                <div class="status-indicator">
+                    <span class="dot online"></span>
+                    <span>Backend Python Conectado</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- CONTENIDO PRINCIPAL -->
+        <main class="main-content">
+            <!-- CABECERA -->
+            <header class="main-header">
+                <div class="header-info">
+                    <h2>Bienvenido al Gestor de Entregas</h2>
+                    <p class="text-secondary" id="current-date-display">Cargando fecha...</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-secondary" id="btn-refresh-data" title="Actualizar datos">
+                        <i data-lucide="refresh-cw" class="icon-spin-hover"></i>
+                        <span>Actualizar</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- PANEL DE ESTADÍSTICAS -->
+            <section class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon icon-primary">
+                        <i data-lucide="shopping-bag"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-label">Total Pedidos</span>
+                        <h3 class="stat-value" id="stat-total-pedidos">0</h3>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon icon-success">
+                        <i data-lucide="dollar-sign"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-label">Costo Total</span>
+                        <h3 class="stat-value" id="stat-monto-total">$0.00</h3>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon icon-warning">
+                        <i data-lucide="users"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-label">Vendedores Activos</span>
+                        <h3 class="stat-value" id="stat-vendedores">0</h3>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN DE CARGA (DROPZONE) -->
+            <section class="section-container">
+                <div class="section-header">
+                    <div class="title-with-icon">
+                        <i data-lucide="file-spreadsheet" class="color-primary"></i>
+                        <h3>Importar Base de Pedidos (Excel)</h3>
+                    </div>
+                    <span class="badge badge-info">Soporta .xlsx y .xls</span>
+                </div>
+                
+                <div class="dropzone-container" id="excel-dropzone">
+                    <input type="file" id="excel-file-input" accept=".xlsx, .xls" style="display: none;">
+                    <div class="dropzone-content">
+                        <div class="dropzone-icon">
+                            <i data-lucide="upload-cloud"></i>
+                        </div>
+                        <h4>Arrastra tu archivo Excel aquí</h4>
+                        <p>O haz clic para explorar en tu computadora</p>
+                        <span class="file-requirements">Columnas requeridas: Folio, Fecha, Productos Surtidos, Costo Total, Vendedor</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN DE TABLA DE PEDIDOS -->
+            <section class="section-container table-section">
+                <div class="table-controls">
+                    <div class="title-with-icon">
+                        <i data-lucide="list-ordered" class="color-primary"></i>
+                        <h3>Pedidos Registrados</h3>
+                    </div>
+                    <div class="search-container">
+                        <i data-lucide="search" class="search-icon"></i>
+                        <input type="text" id="search-input" placeholder="Buscar por folio, vendedor o producto...">
+                    </div>
+                </div>
+
+                <div class="table-wrapper">
+                    <table class="modern-table" id="pedidos-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 10%;">Folio</th>
+                                <th style="width: 15%;">Fecha</th>
+                                <th style="width: 35%;">Productos Surtidos</th>
+                                <th style="width: 15%;">Costo Total</th>
+                                <th style="width: 15%;">Vendedor</th>
+                                <th style="width: 10%; text-align: center;">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pedidos-tbody">
+                            <!-- Las filas se generarán dinámicamente con JavaScript -->
+                            <tr class="empty-row-placeholder">
+                                <td colspan="6">
+                                    <div class="table-empty-state">
+                                        <i data-lucide="database-backup"></i>
+                                        <p>No hay pedidos registrados en el sistema.</p>
+                                        <span>Importa un archivo de Excel para comenzar.</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="table-footer-stats">
+                    <span id="table-entries-count">Mostrando 0 pedidos</span>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- NOTIFICACIONES TOASTS -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- LOADING OVERLAY -->
+    <div class="loading-overlay" id="loading-overlay">
+        <div class="loader-content">
+            <div class="spinner"></div>
+            <h4 id="loading-text">Procesando archivo...</h4>
+            <p>Por favor espera un momento.</p>
+        </div>
+    </div>
+
+    <!-- Inicializar Iconos de Lucide -->
+    <script>
+        lucide.createIcons();
+    </script>
+    <script src="script.js"></script>
+</body>
+</html>
